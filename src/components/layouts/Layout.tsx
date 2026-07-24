@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NavLink } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
@@ -38,6 +39,26 @@ export default function Layout({ children }: LayoutProps) {
 
       {/* Main content */}
       <div className="flex-1 min-w-0 overflow-x-hidden flex flex-col">
+        {/* Top navigation tabs */}
+        <header className="border-b border-border bg-background/90">
+          <div className="max-w-5xl mx-auto px-6 py-3 flex items-center gap-6">
+            <nav className="flex items-center gap-4">
+              <NavLink to="/" className={({ isActive }) => `text-sm font-medium ${isActive ? 'text-foreground' : 'text-muted-foreground'}`} end>
+                Tableau de bord
+              </NavLink>
+              <NavLink to="/registre" className={({ isActive }) => `text-sm font-medium ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}>
+                Registre
+              </NavLink>
+              <NavLink to="/rapprochement" className={({ isActive }) => `text-sm font-medium ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}>
+                Rapprochement
+              </NavLink>
+              <NavLink to="/organisme" className={({ isActive }) => `text-sm font-medium ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}>
+                Organisme
+              </NavLink>
+            </nav>
+          </div>
+        </header>
+
         {children}
       </div>
       <PwaInstallButton />
