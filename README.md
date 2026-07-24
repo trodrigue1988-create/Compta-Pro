@@ -1,9 +1,11 @@
 # Welcome to Your Miaoda Project
+
 Miaoda Application Link URL
     URL:https://medo.dev/projects/app-d7lmvjf54nb5
 
-# Welcome to Your Miaoda Project
+Ce projet supporte désormais les applications web progressives (PWA) avec cache hors connexion pour une installation sur bureau Windows via le navigateur.
 
+# Welcome to Your Miaoda Project
 ## Project Info
 
 ## Project Directory

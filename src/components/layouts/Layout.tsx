@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
 import Sidebar from './Sidebar';
+import PwaInstallButton from '@/components/common/PwaInstallButton';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -39,6 +40,7 @@ export default function Layout({ children }: LayoutProps) {
       <div className="flex-1 min-w-0 overflow-x-hidden flex flex-col">
         {children}
       </div>
+      <PwaInstallButton />
     </div>
   );
 }

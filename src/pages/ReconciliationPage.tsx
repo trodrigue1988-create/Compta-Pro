@@ -61,6 +61,9 @@ export default function ReconciliationPage() {
   const [dragging, setDragging] = useState(false);
   const [processing, setProcessing] = useState(false);
 
+  // Last validated action to allow undo: store the removed movement and the entry id that was toggled
+  const [lastValidated, setLastValidated] = useState<null | { movement: BankMovement; entryId: string }>(null);
+
   const statement = activeMonthKey ? activeOrg?.bankStatements[activeMonthKey] : null;
   const movements: BankMovement[] = statement?.movements ?? [];
 
@@ -171,6 +174,23 @@ export default function ReconciliationPage() {
     toast.info('Relevé effacé');
   }
 
+    // Undo last validation: re-add the movement and toggle entry back
+    function undoLast() {
+      if (!activeOrg || !activeMonthKey || !lastValidated) return;
+      try {
+        // toggle the entry back (CANCEL_ENTRY toggles)
+        dispatch({ type: 'CANCEL_ENTRY', orgId: activeOrg.id, entryId: lastValidated.entryId });
+        // re-add removed movement to the statement (prepend)
+        const s = statement ?? { accountNumber: activeOrg.profile.bankAccount, accountMatch: null, importedAt: '', movements: [] };
+        const newStatement = { ...s, movements: [lastValidated.movement, ...s.movements] };
+        dispatch({ type: 'SET_BANK_STATEMENT', orgId: activeOrg.id, monthKey: activeMonthKey, statement: newStatement });
+        setLastValidated(null);
+        toast.success('Validation annulée');
+      } catch (err) {
+        toast.error('Impossible d\'annuler');
+      }
+    }
+
   function handleDrop(e: React.DragEvent<HTMLDivElement>) {
     e.preventDefault();
     setDragging(false);
@@ -191,12 +211,21 @@ export default function ReconciliationPage() {
     <div className="flex-1 overflow-y-auto">
       <div className="px-6 py-6 max-w-5xl mx-auto space-y-6">
         {/* Header */}
-        <div>
-          <p className="text-xs text-muted-foreground uppercase tracking-wider">{activeOrg.profile.name}</p>
-          <h1 className="text-xl font-semibold mt-0.5">Rapprochement — {monthKeyLabel(activeMonthKey)}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Importez un relevé bancaire (PDF, Excel, Image, Word ou texte). L'application rapproche les montants, puis affine par description.
-          </p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider">{activeOrg.profile.name}</p>
+            <h1 className="text-xl font-semibold mt-0.5">Rapprochement — {monthKeyLabel(activeMonthKey)}</h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Importez un relevé bancaire (PDF, Excel, Image, Word ou texte). L'application rapproche les montants, puis affine par description.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {lastValidated && (
+              <Button size="sm" variant="ghost" onClick={undoLast} className="text-xs h-7">
+                Annuler dernière validation
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Import zone */}
@@ -315,9 +344,38 @@ export default function ReconciliationPage() {
                             </td>
                             <td className="px-3 py-3 text-sm max-w-[220px]">
                               {matchedEntry ? (
-                                <span className="truncate block text-foreground" title={matchedEntry.description}>
-                                  {matchedEntry.description}
-                                </span>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="truncate block text-foreground" title={matchedEntry.description}>
+                                    {matchedEntry.description}
+                                  </span>
+                                  <div className="flex items-center gap-2">
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      className="text-xs h-7"
+                                      onClick={async () => {
+                                        // Validate: mark the entry as cancelled (consumed) and remove the bank movement
+                                        if (!activeOrg || !activeMonthKey || !statement) return;
+                                        try {
+                                          // mark entry cancelled so it's no longer eligible
+                                          dispatch({ type: 'CANCEL_ENTRY', orgId: activeOrg.id, entryId: matchedEntry.id });
+                                          // remove movement from statement
+                                          const newStatement = { ...statement, movements: statement.movements.filter((mm) => mm.id !== mov.id) };
+                                          dispatch({ type: 'SET_BANK_STATEMENT', orgId: activeOrg.id, monthKey: activeMonthKey, statement: newStatement });
+
+                                          // save for undo
+                                          setLastValidated({ movement: mov, entryId: matchedEntry.id });
+
+                                          toast.success('Mouvement validé — Annuler disponible');
+                                        } catch (err) {
+                                          toast.error('Impossible de valider');
+                                        }
+                                      }}
+                                    >
+                                      Valider
+                                    </Button>
+                                  </div>
+                                </div>
                               ) : (
                                 <span className="text-muted-foreground text-xs italic">Non rapproché</span>
                               )}

@@ -1,16 +1,10 @@
 import Layout from "@/components/layouts/Layout";
+import DashboardPage from "@/pages/DashboardPage";
 
 export default function ComptaApp() {
   return (
     <Layout>
-      <div
-        style={{
-          padding: 40,
-          fontSize: 30,
-        }}
-      >
-        TEST LAYOUT OK
-      </div>
+      <DashboardPage />
     </Layout>
   );
 }
